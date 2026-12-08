@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useRef } from "react";
 import { EditorContent, type Editor as TipTapEditor } from "@tiptap/react";
 import TableBubbleMenu from "./TableBubbleMenu";
 import "./styles.css";
@@ -8,13 +8,14 @@ interface EditorProps {
 }
 
 export default function Editor({ editor }: EditorProps) {
-  // Click on empty area below content → focus editor at end
+  const blankClick = useRef(false);
   const handleClick = useCallback(
-    (e: React.MouseEvent<HTMLDivElement>) => {
-      if (!editor) return;
-      // Only trigger when clicking the wrapper, not the editor content itself
-      if (e.target === e.currentTarget) {
-        editor.commands.focus("end");
+    (event: React.MouseEvent<HTMLDivElement>) => {
+      // A drag across the editor boundary can dispatch a click on the wrapper.
+      const shouldFocusEnd = blankClick.current && event.target === event.currentTarget;
+      blankClick.current = false;
+      if (shouldFocusEnd) {
+        editor?.commands.focus("end");
       }
     },
     [editor],
@@ -23,6 +24,14 @@ export default function Editor({ editor }: EditorProps) {
   return (
     <div
       className="flex-1 cursor-text overflow-y-auto px-4 py-3"
+      onMouseDown={(event) => {
+        blankClick.current = event.button === 0 && event.target === event.currentTarget;
+      }}
+      onMouseUp={(event) => {
+        if (event.target !== event.currentTarget) {
+          blankClick.current = false;
+        }
+      }}
       onClick={handleClick}
     >
       {editor && <TableBubbleMenu editor={editor} />}
