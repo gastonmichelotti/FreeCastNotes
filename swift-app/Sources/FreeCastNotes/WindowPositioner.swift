@@ -33,8 +33,9 @@ enum WindowPositioner {
         window.orderOut(nil) // Hide first to reset state
         positionNearCursor(window)
         window.setIsVisible(true)
+        // No NSApp.activate: the panel becomes key on its own, and activating the app
+        // would make macOS leave a full-screen Space.
         window.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
     }
 
     /// Toggle window visibility

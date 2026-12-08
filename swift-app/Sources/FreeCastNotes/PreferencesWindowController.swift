@@ -25,6 +25,7 @@ class PreferencesWindowController: NSObject, WKScriptMessageHandler, WKNavigatio
         window.titleVisibility = .hidden
         window.level = .floating
         window.hidesOnDeactivate = false
+        window.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
         window.titlebarAppearsTransparent = true
         window.isMovableByWindowBackground = true
         window.backgroundColor = NSColor(red: 44/255, green: 44/255, blue: 46/255, alpha: 1)

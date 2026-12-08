@@ -1,3 +1,19 @@
+
+export type HubConfig = {
+  url: string;
+  hasToken: boolean;
+  enabled: boolean;
+  configured: boolean;
+  connected: boolean;
+};
+
+export const EMPTY_HUB_CONFIG: HubConfig = {
+  url: "",
+  hasToken: false,
+  enabled: false,
+  configured: false,
+  connected: false,
+};
 /**
  * Unified bridge for React ↔ Swift communication.
  * Uses WKWebView's postMessage / CustomEvent pattern.
@@ -328,6 +344,23 @@ export const bridge = {
       return window.swiftBridge!.call("syncTestConnection", {}, 30000) as Promise<Record<string, unknown>>;
     }
     return Promise.resolve({ ok: false, error: "Swift bridge unavailable" });
+  },
+
+  // --- Hub Publishing ---
+  // Publishing shares the sync server URL and token; configure them in the Sync section.
+
+  hubGetConfig: (): Promise<HubConfig> => {
+    if (isSwiftAvailable()) {
+      return window.swiftBridge!.call("hubGetConfig") as Promise<HubConfig>;
+    }
+    return Promise.resolve({ ...EMPTY_HUB_CONFIG });
+  },
+
+  hubTestConnection: (): Promise<{ ok: boolean; latencyMs: number; error?: string }> => {
+    if (isSwiftAvailable()) {
+      return window.swiftBridge!.call("hubTestConnection", {}, 30000) as Promise<{ ok: boolean; latencyMs: number; error?: string }>;
+    }
+    return Promise.resolve({ ok: false, latencyMs: 0, error: "Swift bridge unavailable" });
   },
 
   // Event listeners (Swift → React via CustomEvent)

@@ -137,7 +137,7 @@ export default function PreferencesPanel({
       return;
     }
     if (requiresCompleteConfig && next.baseUrl.trim().length === 0) {
-      setSyncFeedback("Sync Server Base URL is required when sync is enabled.");
+      setSyncFeedback("Hub Server URL is required when sync is enabled.");
       setSyncFeedbackTone("error");
       return;
     }
@@ -562,10 +562,10 @@ export default function PreferencesPanel({
             >
               <div className="min-w-0">
                 <p className="text-[11px] uppercase tracking-wide text-[#E5E5E7]/40">
-                  Sync (Beta)
+                  Sync &amp; Publishing (Beta)
                 </p>
                 <p className="mt-1 text-xs text-[#E5E5E7]/45">
-                  Optional secure sync with a remote workspace hub.
+                  Sync your vault with a FreeCast Hub. Publishing notes uses this same server.
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-2">
@@ -634,7 +634,7 @@ export default function PreferencesPanel({
 
                 <div className="rounded-lg border border-amber-200/20 bg-amber-300/8 px-3 py-2">
                   <p className="text-[11px] text-amber-100/85">
-                    Sync sends your notes and attachments to the configured server. Only use a server you trust.
+                    Sync sends your notes and attachments to the configured server. Only use a server you trust. Public and unlisted notes are published from this server, so publishing needs sync turned on.
                   </p>
                 </div>
 
@@ -686,7 +686,7 @@ export default function PreferencesPanel({
 
                 <div className="space-y-2">
                   <label className="block text-[11px] uppercase tracking-wide text-[#E5E5E7]/35">
-                    Sync Server Base URL
+                    Hub Server URL
                   </label>
                   <input
                     value={syncSettings.baseUrl}

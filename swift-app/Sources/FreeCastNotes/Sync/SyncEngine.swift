@@ -128,6 +128,22 @@ actor SyncEngine {
         do {
             let health = try await apiClient.health(serverURL: settings.serverURL)
             serverReachable = health.ok
+            // /health is public, so also hit an authenticated route to validate the token.
+            // 401/403 means a bad token; 400/404 (unknown workspace or device yet) means auth passed.
+            let workspace = settings.workspaceId.trimmingCharacters(in: .whitespacesAndNewlines)
+            do {
+                _ = try await apiClient.state(
+                    serverURL: settings.serverURL,
+                    token: token,
+                    workspaceId: workspace.isEmpty ? "default" : workspace,
+                    deviceId: settings.deviceId
+                )
+            } catch SyncAPIClientError.httpStatus(let code, _) where code == 401 || code == 403 {
+                stateStore.recordError("Sync test connection failed: invalid API token")
+                return ["ok": false, "error": "Server reachable, but the API token was rejected (HTTP \(code))"]
+            } catch SyncAPIClientError.httpStatus(let code, _) where code == 400 || code == 404 {
+                // Authenticated; the workspace or device just has no state yet.
+            }
             return [
                 "ok": health.ok,
                 "service": json(health.service),

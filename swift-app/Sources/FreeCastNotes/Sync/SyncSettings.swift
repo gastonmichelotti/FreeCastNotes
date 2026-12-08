@@ -156,6 +156,47 @@ final class SyncSettingsStore {
         }
     }
 
+    /// Before v1.2 the Hub (publishing) section stored its own URL and token.
+    /// Publishing runs through sync, so both now live in the sync settings.
+    /// Copies the legacy Hub values into sync when sync has none, then removes them.
+    func migrateLegacyHubConfigIfNeeded() {
+        let legacyURLKey = "hubServerURL"
+        let legacyService = "com.freecastnotes.hub"
+        let legacyAccount = "apiToken"
+
+        let legacyURL = defaults.string(forKey: legacyURLKey)?
+            .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let legacyToken = KeychainHelper.load(service: legacyService, account: legacyAccount)?
+            .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard !legacyURL.isEmpty || !legacyToken.isEmpty else { return }
+
+        var settings = load()
+        if settings.serverURL.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, !legacyURL.isEmpty {
+            settings.serverURL = legacyURL.hasSuffix("/") ? String(legacyURL.dropLast()) : legacyURL
+            save(settings)
+        }
+        if (loadToken() ?? "").isEmpty, !legacyToken.isEmpty {
+            saveToken(legacyToken)
+        }
+
+        defaults.removeObject(forKey: legacyURLKey)
+        KeychainHelper.delete(service: legacyService, account: legacyAccount)
+    }
+
+    /// Shape used by the main window to decide whether publishing is available.
+    func publishingDictionary() -> [String: Any] {
+        let settings = load()
+        let hasToken = (loadToken()?.isEmpty == false)
+        let url = settings.serverURL.trimmingCharacters(in: .whitespacesAndNewlines)
+        return [
+            "url": url.hasSuffix("/") ? String(url.dropLast()) : url,
+            "hasToken": hasToken,
+            "enabled": settings.enabled,
+            "configured": !url.isEmpty && hasToken && !settings.workspaceId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+            "connected": false,
+        ]
+    }
+
     func bridgeDictionary() -> [String: Any] {
         let settings = load()
         let hasToken = (loadToken()?.isEmpty == false)

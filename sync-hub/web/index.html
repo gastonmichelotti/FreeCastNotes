@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FreeCast Note</title>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #1a1a1a; color: #e5e5e7; }
+      .hub-editor .ProseMirror { outline: none; line-height: 1.7; color: #e5e5e7; }
+      .hub-editor .ProseMirror > * + * { margin-top: 0.6em; }
+      .hub-editor h1 { font-size: 1.6rem; } .hub-editor h2 { font-size: 1.3rem; } .hub-editor h3 { font-size: 1.1rem; }
+      .hub-editor ul, .hub-editor ol { padding-left: 1.5rem; }
+      .hub-editor ul[data-type="taskList"] { list-style: none; padding-left: 0.25rem; }
+      .hub-editor ul[data-type="taskList"] li { display: flex; gap: 0.5rem; }
+      .hub-editor blockquote { border-left: 3px solid #444; padding-left: 1rem; color: #a0a0a0; }
+      .hub-editor code { background: #1f1f1f; border-radius: 4px; padding: 0.1em 0.35em; font-family: 'SF Mono', monospace; }
+      .hub-editor pre { background: #1f1f1f; border-radius: 8px; padding: 0.75rem; overflow-x: auto; }
+      .hub-editor pre code { background: none; padding: 0; }
+      .hub-editor table { border-collapse: collapse; width: 100%; }
+      .hub-editor th, .hub-editor td { border: 1px solid #444; padding: 0.4rem 0.6rem; }
+      .hub-editor img { max-width: 100%; }
+      .hub-editor a { color: #60a5fa; }
+      .tb { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 6px 8px; border-bottom: 1px solid #3a3a3a; position: sticky; top: 0; background: #2a2a2a; border-radius: 8px 8px 0 0; z-index: 5; }
+      .tb-btn { background: transparent; color: #c8c8cc; border: 0; border-radius: 5px; padding: 4px 8px; font-size: 0.8rem; cursor: pointer; font-family: inherit; }
+      .tb-btn:hover:not(:disabled) { background: #3a3a3a; }
+      .tb-btn.is-active { background: #3b82f6; color: #fff; }
+      .tb-btn:disabled { opacity: 0.35; cursor: default; }
+      .tb-sep { width: 1px; height: 18px; background: #3f3f3f; margin: 0 6px; }
+      .hub-editor .ProseMirror-selectednode, .hub-editor .selectedCell { outline: 2px solid #3b82f6; }
+      .hub-editor .ProseMirror { min-height: calc(100vh - 260px); font-size: 1rem; }
+      .hub-editor table { table-layout: auto; }
+      .hub-editor .tableWrapper { overflow-x: auto; }
+      .hub-editor th { background: #222; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

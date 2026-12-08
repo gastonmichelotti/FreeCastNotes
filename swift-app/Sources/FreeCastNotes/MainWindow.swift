@@ -1,11 +1,13 @@
 import AppKit
 
-class MainWindow: NSWindow {
+/// NSPanel (non-activating) so it can appear over other apps' full-screen Spaces
+/// without macOS switching Spaces to "activate" this accessory app.
+class MainWindow: NSPanel {
 
     init() {
         super.init(
             contentRect: NSRect(x: 0, y: 0, width: 650, height: 700),
-            styleMask: [.borderless, .resizable],
+            styleMask: [.borderless, .resizable, .nonactivatingPanel],
             backing: .buffered,
             defer: false
         )
@@ -23,12 +25,13 @@ class MainWindow: NSWindow {
         // Floating behavior
         level = .floating
         hidesOnDeactivate = false
+        isFloatingPanel = true
+        becomesKeyOnlyIfNeeded = false
 
-        // ✅ THE FIX — This is why we're migrating to Swift!
+        // Visible on every Space, including other apps' full-screen Spaces
         collectionBehavior = [
-            .canJoinAllSpaces,       // Visible on ALL macOS spaces
-            .fullScreenAuxiliary,    // Works alongside fullscreen apps
-            .stationary              // Stays when switching spaces
+            .canJoinAllSpaces,
+            .fullScreenAuxiliary
         ]
 
         // Center on screen initially

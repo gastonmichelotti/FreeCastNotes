@@ -28,6 +28,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         webViewController.setTrayManager(trayManager)
         webViewController.setPreferencesWindowController(preferencesWindowController)
 
+        SyncSettingsStore.shared.migrateLegacyHubConfigIfNeeded()
+
         Task {
             await SyncEngine.shared.startAutoSyncIfNeeded()
         }

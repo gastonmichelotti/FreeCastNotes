@@ -2,7 +2,7 @@ import AppKit
 import ServiceManagement
 import WebKit
 
-class WebViewController: NSViewController, WKScriptMessageHandler, WKNavigationDelegate {
+class WebViewController: NSViewController, WKScriptMessageHandler, WKNavigationDelegate, WKUIDelegate {
     var webView: WKWebView!
     weak var hostWindow: MainWindow?
     private var shortcutManager: ShortcutManager?
@@ -55,6 +55,7 @@ class WebViewController: NSViewController, WKScriptMessageHandler, WKNavigationD
 
         webView = WKWebView(frame: .zero, configuration: config)
         webView.navigationDelegate = self
+        webView.uiDelegate = self
 
         // Enable developer tools in dev mode
         #if DEBUG
@@ -98,6 +99,41 @@ class WebViewController: NSViewController, WKScriptMessageHandler, WKNavigationD
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         print("[FreeCastNotes] Page loaded successfully!")
+    }
+
+    // MARK: - External links
+
+    /// Opens web links (e.g. a published note's URL) in the default browser instead of
+    /// navigating the app's own web view away from the editor.
+    private func openExternallyIfWebLink(_ url: URL?) -> Bool {
+        guard let url, let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https" else {
+            return false
+        }
+        // The dev server that hosts the app itself must keep loading in the web view.
+        if url.host == "localhost" && url.port == 1420 { return false }
+        NSWorkspace.shared.open(url)
+        return true
+    }
+
+    // Links with target="_blank" (no target frame) and plain link clicks.
+    func webView(_ webView: WKWebView,
+                 decidePolicyFor navigationAction: WKNavigationAction,
+                 decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        if navigationAction.navigationType == .linkActivated,
+           openExternallyIfWebLink(navigationAction.request.url) {
+            decisionHandler(.cancel)
+            return
+        }
+        decisionHandler(.allow)
+    }
+
+    // window.open(...) and target="_blank" requests that ask for a new web view.
+    func webView(_ webView: WKWebView,
+                 createWebViewWith configuration: WKWebViewConfiguration,
+                 for navigationAction: WKNavigationAction,
+                 windowFeatures: WKWindowFeatures) -> WKWebView? {
+        _ = openExternallyIfWebLink(navigationAction.request.url)
+        return nil
     }
 
     // MARK: - JS → Swift Bridge
@@ -270,6 +306,20 @@ class WebViewController: NSViewController, WKScriptMessageHandler, WKNavigationD
             Task { [weak self] in
                 let result = await SyncEngine.shared.testConnection()
                 self?.respond(callId: callId, type: type, result: result)
+            }
+
+        // Publishing shares the sync server, URL and token (see SyncSettingsStore).
+        case "hubGetConfig":
+            respond(callId: callId, type: type, result: SyncSettingsStore.shared.publishingDictionary())
+
+        case "hubTestConnection":
+            Task { [weak self] in
+                let start = Date()
+                let result = await SyncEngine.shared.testConnection()
+                let latencyMs = Int(Date().timeIntervalSince(start) * 1000)
+                var response: [String: Any] = ["ok": (result["ok"] as? Bool) ?? false, "latencyMs": latencyMs]
+                if let error = result["error"] as? String { response["error"] = error }
+                self?.respond(callId: callId, type: type, result: response)
             }
 
         default:
