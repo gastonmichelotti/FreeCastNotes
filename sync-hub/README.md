@@ -10,6 +10,13 @@ Fastify + SQLite sync API for FreeCastNotes remote workspace sync.
 - `POST /sync/pull`
 - `GET /sync/state`
 
+Agent interface (per-agent tokens, see [docs/agents.md](../docs/agents.md)):
+
+- `GET /api/v1/status`, `/notes`, `/notes/:ref`, `/search`, `/changes`, `/events` (SSE)
+- `POST /api/v1/notes`, `PATCH /api/v1/notes/:ref`
+- `POST /mcp` (MCP Streamable HTTP)
+- Tokens: `npm run agent-token -- create --name <agent> --scope read|write`
+
 ## Run locally
 
 ### Option A: from repo root (recommended in dev)

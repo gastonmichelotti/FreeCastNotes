@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **Remote Sync (Beta)** — New sync backend (`sync-hub/`, Fastify + SQLite) with `health`, `manifest`, `push`, `pull`, and `state` endpoints for syncing a FreeCast vault with a VPS workspace folder.
 - **Sync Engine (Swift)** — Local vault scanner + sync client (`SyncEngine`, `SyncAPIClient`, `SyncSettings`, `SyncStateStore`) with manual sync and persisted cursor/state.
 - **Sync settings in Preferences** — New **Sync (Beta)** section with server/workspace/device settings, token update (Keychain), mode/interval/direction controls, status, test connection, sync now, and sync logs.
+- **Agent interface** — The sync hub exposes a REST API (`/api/v1`: status, list, full-text search, read, create, edit with revision checks, change feed with long poll and SSE) and a remote MCP server (`/mcp`), with per-agent read/write tokens and an audit log. New zero-dependency CLI `fcn` (`cli/`). Guide in `docs/agents.md`.
 - **Auto-sync (Beta)** — Background auto-sync loop in the macOS app with basic retry backoff after errors.
 
 ### Changed

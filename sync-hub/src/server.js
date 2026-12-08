@@ -13,6 +13,7 @@ import { authPreHandler } from './auth.js';
 import { validateNoteFrontmatter, parseNoteFrontmatter, ensureNoteFrontmatter } from './note-frontmatter.js';
 import { assignUniqueSlug, extractTitle } from './slug.js';
 import { registerPublicRoutes } from './public-handler.js';
+import { registerAgentApi } from './agent-api.js';
 
 const DIRECTIONS = ['upload_only', 'download_only', 'bidirectional'];
 const CONFLICT_POLICIES = ['latest_modified_wins'];
@@ -561,6 +562,9 @@ export async function buildServer(options = {}) {
       prefix: '/_static/',
     });
   }
+
+  // Agent interface: REST /api/v1 + remote MCP /mcp (per-agent tokens)
+  await registerAgentApi(app, { store, config });
 
   // Public note routes (HTML, raw MD, JSON API)
   await registerPublicRoutes(app, { hubBaseUrl: config.hubBaseUrl ?? '', workspacesRoot: config.workspacesRoot });

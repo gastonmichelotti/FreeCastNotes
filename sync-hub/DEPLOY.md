@@ -467,6 +467,19 @@ https://notes.tudominio.com/tu-titulo-de-nota/edit
 
 ---
 
+## 8b. Conectar agentes (CLI y MCP)
+
+El hub expone una API para agentes en `/api/v1` y un servidor MCP en `/mcp`, con tokens propios por agente:
+
+```bash
+cd /home/freecast/app/sync-hub
+npm run agent-token -- create --name claude-code --scope write
+```
+
+No hace falta tocar Nginx: el config de arriba ya sirve, y el stream de eventos manda `X-Accel-Buffering: no` para que Nginx no lo almacene. La guía completa está en [docs/agents.md](../docs/agents.md).
+
+---
+
 ## 9. Variables de entorno — referencia completa
 
 | Variable             | Default         | Descripción                                                |
@@ -476,6 +489,7 @@ https://notes.tudominio.com/tu-titulo-de-nota/edit
 | `SYNC_DATA_ROOT`     | `./data`        | Directorio raíz donde se guardan notas y SQLite            |
 | `SYNC_SQLITE_PATH`   | `$DATA/state.sqlite` | Path exacto del archivo SQLite (override)             |
 | `HUB_BASE_URL`       | `""`            | URL pública del hub (se incluye en links de notas)         |
+| `HUB_DEFAULT_WORKSPACE` | `""`         | Workspace que usan los agentes si no indican otro (si hay uno solo, se usa ese) |
 | `SYNC_BODY_LIMIT_MB` | `10`            | Tamaño máximo de payload en MB                             |
 | `SYNC_HMAC_SECRET`   | `""`            | Si está configurado, valida firma HMAC SHA-256 en pushes   |
 | `HOST`               | `0.0.0.0`       | Interfaz de red en que escucha (no cambiar con Nginx)      |

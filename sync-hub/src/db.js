@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { EventEmitter } from 'node:events';
 import Database from 'better-sqlite3';
 
 const CURSOR_PREFIX = 'srv-';
@@ -29,6 +30,9 @@ export class SyncStore {
       try { this.db.exec(stmt); } catch { /* column already exists */ }
     }
     this.log = logger;
+    // Emits 'change' ({ workspaceId, id }) after every change_log insert.
+    this.events = new EventEmitter();
+    this.events.setMaxListeners(0);
 
     this.stmts = {
       ensureWorkspace: this.db.prepare(`
@@ -194,6 +198,7 @@ export class SyncStore {
       actor_device_id: actorDeviceId ?? null,
       created_at_ms: nowMs,
     });
+    this.events.emit('change', { workspaceId, id: Number(info.lastInsertRowid) });
     return info.lastInsertRowid;
   }
 
@@ -218,6 +223,7 @@ export class SyncStore {
       actor_device_id: actorDeviceId ?? null,
       created_at_ms: nowMs,
     });
+    this.events.emit('change', { workspaceId, id: Number(info.lastInsertRowid) });
     return info.lastInsertRowid;
   }
 

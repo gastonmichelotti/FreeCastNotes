@@ -1,0 +1,10 @@
+{
+  "name": "freecast-cli",
+  "version": "0.1.0",
+  "description": "Command-line client for FreeCast Notes (talks to the sync hub's /api/v1)",
+  "type": "module",
+  "bin": { "fcn": "./fcn.mjs" },
+  "files": ["fcn.mjs", "README.md"],
+  "engines": { "node": ">=18" },
+  "license": "MIT"
+}

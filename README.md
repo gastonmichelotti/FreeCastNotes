@@ -271,6 +271,10 @@ Use the buttons:
 - The same app build works with different self-hosted servers by changing only settings
 - No FreeCast-owned server or domain is required
 
+## Agents (CLI and MCP)
+
+Agents such as Claude Code can monitor, search, read and edit your notes through the sync hub, with the `fcn` CLI or the hub's remote MCP endpoint. See [docs/agents.md](docs/agents.md).
+
 ## Support
 
 If FreeCastNotes saves you time, consider supporting development (pay what you want, suggested **$3**):
