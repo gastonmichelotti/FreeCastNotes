@@ -462,6 +462,17 @@ function App() {
             // Don't hide the window here — just let it do its thing.
             return;
           }
+          if (findBarOpen && key === "escape") {
+            // Esc closes the find bar instead of hiding the window. When focus
+            // is in the find bar, FindBar handles it (and keeps the cursor on
+            // the current match).
+            const target = e.target as HTMLElement | null;
+            if (target?.closest?.("[data-find-bar]")) return;
+            e.preventDefault();
+            editor?.commands.clearSearch();
+            setFindBarOpen(false);
+            return;
+          }
           setFindBarOpen(false);
           bridge.hideWindow();
           return;
@@ -599,6 +610,7 @@ function App() {
     browseOpen,
     actionPanelOpen,
     shortcutSettingsOpen,
+    findBarOpen,
   ]);
 
   if (loading) {

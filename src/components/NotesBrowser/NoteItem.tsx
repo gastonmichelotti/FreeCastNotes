@@ -27,7 +27,7 @@ export default function NoteItem({
       onClick={onSelect}
       className={`group flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors ${
         isHighlighted
-          ? "bg-white/12"
+          ? "bg-white/15 ring-1 ring-inset ring-white/10"
           : "hover:bg-white/8"
       }`}
     >

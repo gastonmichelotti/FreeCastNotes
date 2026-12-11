@@ -129,11 +129,13 @@ button:focus-visible {
 
 /* ── Search highlight ── */
 .search-match {
-  background: rgba(255, 200, 50, 0.3);
+  background: rgba(255, 200, 50, 0.35);
   border-radius: 2px;
 }
 
 .search-match-active {
-  background: rgba(255, 200, 50, 0.6);
+  background: #ffcc33;
+  color: #1c1c1c;
   border-radius: 2px;
+  box-shadow: 0 0 0 2px #ffcc33;
 }

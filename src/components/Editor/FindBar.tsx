@@ -68,21 +68,65 @@ export default function FindBar({ editor, onClose }: FindBarProps) {
     editor.commands.setCaseSensitive(caseSensitive);
   }, [caseSensitive, editor]);
 
+  // Bring the active match into view whenever it changes. ProseMirror's own
+  // scrollIntoView is skipped while focus is in this input (the DOM selection
+  // isn't inside the editor), so we scroll the editor's container ourselves.
+  const lastScrollKey = useRef("");
+  useEffect(() => {
+    const key = `${storage?.searchTerm ?? ""}|${caseSensitive}|${currentIndex}|${resultCount}`;
+    if (resultCount === 0 || key === lastScrollKey.current) {
+      lastScrollKey.current = key;
+      return;
+    }
+    lastScrollKey.current = key;
+    const raf = requestAnimationFrame(() => {
+      const el = editor.view.dom.querySelector<HTMLElement>(".search-match-active");
+      if (el) scrollElementIntoEditorView(el);
+    });
+    return () => cancelAnimationFrame(raf);
+  });
+
   const handleClose = () => {
+    // Leave the cursor on the current match (like a native find bar)
+    const match = storage?.results?.[storage.currentIndex];
     editor.commands.clearSearch();
     onClose();
+    if (match) {
+      editor
+        .chain()
+        .focus(undefined, { scrollIntoView: false })
+        .setTextSelection({ from: match.from, to: match.to })
+        .scrollIntoView()
+        .run();
+    } else {
+      editor.commands.focus();
+    }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.nativeEvent.isComposing) return;
     if (e.key === "Escape") {
       e.preventDefault();
+      // Don't let the global Esc handler hide the whole window
+      e.stopPropagation();
       handleClose();
+      return;
     }
-    if (e.key === "Enter" && !e.shiftKey) {
+    const isCmdG = e.metaKey && !e.altKey && e.key.toLowerCase() === "g";
+    if (
+      (e.key === "Enter" && !e.shiftKey) ||
+      e.key === "ArrowDown" ||
+      (isCmdG && !e.shiftKey)
+    ) {
       e.preventDefault();
       editor.commands.goToNextMatch();
+      return;
     }
-    if (e.key === "Enter" && e.shiftKey) {
+    if (
+      (e.key === "Enter" && e.shiftKey) ||
+      e.key === "ArrowUp" ||
+      (isCmdG && e.shiftKey)
+    ) {
       e.preventDefault();
       editor.commands.goToPrevMatch();
     }
@@ -115,7 +159,7 @@ export default function FindBar({ editor, onClose }: FindBarProps) {
           onClick={() => editor.commands.goToPrevMatch()}
           disabled={resultCount === 0}
           className="rounded p-0.5 text-xs text-[#E5E5E7]/50 hover:bg-white/10 hover:text-[#E5E5E7] disabled:opacity-30"
-          title="Previous (Shift+Enter)"
+          title="Previous (Shift+Enter / ↑)"
         >
           ▲
         </button>
@@ -123,7 +167,7 @@ export default function FindBar({ editor, onClose }: FindBarProps) {
           onClick={() => editor.commands.goToNextMatch()}
           disabled={resultCount === 0}
           className="rounded p-0.5 text-xs text-[#E5E5E7]/50 hover:bg-white/10 hover:text-[#E5E5E7] disabled:opacity-30"
-          title="Next (Enter)"
+          title="Next (Enter / ↓)"
         >
           ▼
         </button>
@@ -166,7 +210,11 @@ export default function FindBar({ editor, onClose }: FindBarProps) {
             value={replaceTerm}
             onChange={(e) => setReplaceTerm(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Escape") handleClose();
+              if (e.key === "Escape") {
+                e.preventDefault();
+                e.stopPropagation();
+                handleClose();
+              }
             }}
             placeholder="Replace with..."
             className="min-w-0 flex-1 bg-transparent text-sm text-[#E5E5E7] placeholder-[#E5E5E7]/30 outline-none"
@@ -189,4 +237,33 @@ export default function FindBar({ editor, onClose }: FindBarProps) {
       )}
     </div>
   );
+}
+
+/** Scroll the nearest scrollable ancestor so `el` sits in the middle of it. */
+function scrollElementIntoEditorView(el: HTMLElement) {
+  let container: HTMLElement | null = el.parentElement;
+  while (container) {
+    const { overflowY } = getComputedStyle(container);
+    if (
+      (overflowY === "auto" || overflowY === "scroll") &&
+      container.scrollHeight > container.clientHeight
+    ) {
+      break;
+    }
+    container = container.parentElement;
+  }
+  if (!container) return;
+
+  const elRect = el.getBoundingClientRect();
+  const boxRect = container.getBoundingClientRect();
+  const margin = 24;
+  if (elRect.top >= boxRect.top + margin && elRect.bottom <= boxRect.bottom - margin) {
+    return; // already comfortably visible
+  }
+  const target =
+    container.scrollTop +
+    (elRect.top - boxRect.top) -
+    container.clientHeight / 2 +
+    elRect.height / 2;
+  container.scrollTop = Math.max(0, target);
 }

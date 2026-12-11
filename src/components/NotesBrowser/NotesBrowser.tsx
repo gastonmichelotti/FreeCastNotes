@@ -14,6 +14,11 @@ export default function NotesBrowser({ open, onClose, defaultSearch = "" }: Note
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const prevSearchRef = useRef(search);
+  // Only let the mouse change the selection after it actually moves, so a
+  // pointer resting over the list doesn't steal the keyboard selection when
+  // the list is filtered or scrolled.
+  const lastPointerRef = useRef<{ x: number; y: number } | null>(null);
   const { notes, currentNote, switchToNote, createNote, deleteNote, togglePin } =
     useAppStore();
 
@@ -65,6 +70,13 @@ export default function NotesBrowser({ open, onClose, defaultSearch = "" }: Note
       return;
     }
 
+    // New query → start again from the top result
+    if (prevSearchRef.current !== search) {
+      prevSearchRef.current = search;
+      setSelectedIndex(0);
+      return;
+    }
+
     setSelectedIndex((i) => Math.max(0, Math.min(i, filtered.length - 1)));
   }, [open, filtered, currentNote?.id, search]);
 
@@ -93,15 +105,18 @@ export default function NotesBrowser({ open, onClose, defaultSearch = "" }: Note
         if (filtered.length === 0) return;
         e.preventDefault();
         setSelectedIndex((i) => Math.min(i + 1, filtered.length - 1));
+        return;
       }
 
       if (key === "arrowup") {
         if (filtered.length === 0) return;
         e.preventDefault();
         setSelectedIndex((i) => Math.max(i - 1, 0));
+        return;
       }
 
       if (key === "enter") {
+        if (e.isComposing) return;
         const selected = filtered[selectedIndex];
         if (!selected) return;
         e.preventDefault();
@@ -160,7 +175,12 @@ export default function NotesBrowser({ open, onClose, defaultSearch = "" }: Note
             <div
               key={note.id}
               data-note-index={index}
-              onMouseEnter={() => setSelectedIndex(index)}
+              onMouseMove={(e) => {
+                const last = lastPointerRef.current;
+                lastPointerRef.current = { x: e.clientX, y: e.clientY };
+                if (!last || (last.x === e.clientX && last.y === e.clientY)) return;
+                if (index !== selectedIndex) setSelectedIndex(index);
+              }}
             >
               <NoteItem
                 note={note}
